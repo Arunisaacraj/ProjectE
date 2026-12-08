@@ -7,26 +7,16 @@ process blocking, and a small interactive shell.
 
 ## Build
 
-Requires Linux, `bcc`, `as86`, `ld86`, and `qemu-system-i386`.
+Requires Linux, `bcc`, and `as86`/`ld86`.
 
 ```sh
-./compileOS.sh
+sh compileOS.sh
 ```
 
 ## Run
 
-```sh
-qemu-system-i386 -fda floppya.img -boot a
-```
-
-The project image runs in QEMU, using the same build and simulator workflow
-provided by this repository.
-
-For a direct emulator command:
-
-```sh
-qemu-system-i386 -fda floppya.img -boot a
-```
+Open the course-provided `simulator.jar` and load `floppya.img` as the boot
+floppy. The build script creates the image; the simulator runs it.
 
 ## Verify
 

@@ -1,9 +1,8 @@
 CC=bcc
 AS=as86
 LD=ld86
-QEMU=qemu-system-i386
 
-.PHONY: all clean run
+.PHONY: all clean
 
 all: floppya.img
 
@@ -37,9 +36,6 @@ tstpr2.bin: tstpr2.c userlib.o
 
 floppya.img: bootload.bin kernel.bin shell.bin number.bin letter.bin tstpr2.bin build_image.sh
 	sh build_image.sh
-
-run: floppya.img
-	$(QEMU) -fda floppya.img -boot a -display curses
 
 clean:
 	rm -f *.o *.bin floppya.img
