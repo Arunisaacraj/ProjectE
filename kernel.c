@@ -15,6 +15,26 @@ void returnFromTimer(int segment, int sp);
 void initializeProgram(int segment);
 int setKernelDataSegment();
 void restoreDataSegment(int segment);
+void clearScreen();
+int executeProgram(char *filename);
+
+void main() {
+    int i;
+    int dataseg;
+    makeInterrupt21();
+    for (i = 0; i < 8; i++) {
+        processActive[i] = 0;
+        processStackPointer[i] = 0xff00;
+        processWaitingOn[i] = -1;
+    }
+    currentProcess = -1;
+    dataseg = setKernelDataSegment();
+    restoreDataSegment(dataseg);
+    clearScreen();
+    executeProgram("shell");
+    makeTimerInterrupt();
+    while (1);
+}
 
 void printString(char *s) {
     while (*s != 0) {
@@ -306,22 +326,4 @@ void handleTimerInterrupt(int segment, int sp) {
     sp = processStackPointer[currentProcess];
     restoreDataSegment(dataseg);
     returnFromTimer(segment, sp);
-}
-
-void main() {
-    int i;
-    int dataseg;
-    makeInterrupt21();
-    for (i = 0; i < 8; i++) {
-        processActive[i] = 0;
-        processStackPointer[i] = 0xff00;
-        processWaitingOn[i] = -1;
-    }
-    currentProcess = -1;
-    dataseg = setKernelDataSegment();
-    restoreDataSegment(dataseg);
-    clearScreen();
-    executeProgram("shell");
-    makeTimerInterrupt();
-    while (1);
 }
