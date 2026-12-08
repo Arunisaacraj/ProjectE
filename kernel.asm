@@ -66,12 +66,10 @@ _interrupt21ServiceRoutine:
         push ax
         sti
         call _handleInterrupt21
-        push ax
-        pop dx
+        add sp,#2
         pop bx
         pop cx
         pop dx
-        pop ax
         iret
 
 _launchProgram:

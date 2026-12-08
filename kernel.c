@@ -85,8 +85,7 @@ void printChar(char c) {
         return;
     }
     if (c == '\n') {
-        while (column >= 80) column -= 80;
-        column += 80;
+        column = ((column / 80) + 1) * 80;
         if (column >= 2000) column = 0;
         restoreDataSegment(dataseg);
         return;
@@ -157,12 +156,14 @@ int readFile(char *filename, char *target) {
     int start;
     int count;
     int dataseg;
+    char fname[6];
+    for (i = 0; i < 6; i++) fname[i] = filename[i];
     dataseg = setKernelDataSegment();
     readSector(diskSector, 257);
     for (i = 0; i < 16; i++) {
         off = i * 32;
         if (diskSector[off] == 0) continue;
-        if (filenameEqual(diskSector + off, filename)) {
+        if (filenameEqual(diskSector + off, fname)) {
             start = diskSector[off + 6] + diskSector[off + 7] * 256;
             count = (unsigned char)diskSector[off + 8];
             for (j = 0; j < count; j++) {
@@ -219,10 +220,14 @@ void terminateProcess() {
         processActive[currentProcess] = 0;
         processWaitingOn[currentProcess] = -1;
         for (i = 0; i < 8; i++) {
-            if (processWaitingOn[i] == currentProcess) processActive[i] = 1;
+            if (processWaitingOn[i] == currentProcess) {
+                processActive[i] = 1;
+                processWaitingOn[i] = -1;
+            }
         }
     }
     restoreDataSegment(dataseg);
+    while (1);
 }
 
 void killProcess(int id) {
@@ -233,7 +238,10 @@ void killProcess(int id) {
     processActive[id] = 0;
     processWaitingOn[id] = -1;
     for (i = 0; i < 8; i++) {
-        if (processWaitingOn[i] == id) processActive[i] = 1;
+        if (processWaitingOn[i] == id) {
+            processActive[i] = 1;
+            processWaitingOn[i] = -1;
+        }
     }
     restoreDataSegment(dataseg);
 }
