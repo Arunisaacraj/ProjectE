@@ -24,4 +24,4 @@ ld86 -d -o letter.bin letter_c.o userlib.o
 bcc -ansi -c -o tstpr2_c.o tstpr2.c
 ld86 -d -o tstpr2.bin tstpr2_c.o userlib.o
 
-python3 build_image.py
+sh build_image.sh

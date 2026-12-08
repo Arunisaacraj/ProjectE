@@ -6,10 +6,19 @@ _main:
         mov es,ax
         mov bx,#0
         mov ah,#2
-        mov al,#20
+        mov al,#17
         mov ch,#0
         mov cl,#2
         mov dh,#0
+        mov dl,#0
+        int 0x13
+        jc boot_error
+        mov bx,#0x2200
+        mov ah,#2
+        mov al,#3
+        mov ch,#0
+        mov cl,#1
+        mov dh,#1
         mov dl,#0
         int 0x13
         jc boot_error

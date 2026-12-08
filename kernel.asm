@@ -10,6 +10,8 @@
 .global _initializeProgram
 .global _setKernelDataSegment
 .global _restoreDataSegment
+.global _disableInterrupts
+.global _enableKernelInterrupts
 .extern _handleInterrupt21
 .extern _handleTimerInterrupt
 
@@ -201,4 +203,12 @@ _restoreDataSegment:
         mov ax,[bp+4]
         mov ds,ax
         pop bp
+        ret
+
+_disableInterrupts:
+        cli
+        ret
+
+_enableKernelInterrupts:
+        sti
         ret

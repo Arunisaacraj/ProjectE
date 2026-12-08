@@ -35,8 +35,8 @@ tstpr2.bin: tstpr2.c userlib.o
 	$(CC) -ansi -c -o tstpr2_c.o tstpr2.c
 	$(LD) -d -o tstpr2.bin tstpr2_c.o userlib.o
 
-floppya.img: bootload.bin kernel.bin shell.bin number.bin letter.bin tstpr2.bin
-	python3 build_image.py
+floppya.img: bootload.bin kernel.bin shell.bin number.bin letter.bin tstpr2.bin build_image.sh
+	sh build_image.sh
 
 run: floppya.img
 	$(QEMU) -fda floppya.img -boot a -display curses
