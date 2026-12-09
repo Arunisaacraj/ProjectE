@@ -202,9 +202,9 @@ int executeProgram(char *filename) {
             putInMemory(segment, i, buffer[i]);
         }
         initializeProgram(segment);
-        processActive[entry] = 1;
         processWaitingOn[entry] = -1;
         processStackPointer[entry] = 0xff00;
+        processActive[entry] = 1;
     }
 
     restoreDataSegment(dataseg);
