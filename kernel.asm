@@ -190,6 +190,7 @@ _setKernelDataSegment:
         push ds
         mov ax,#0x1000
         mov ds,ax
+        mov es,ax
         pop ax
         ret
 
@@ -199,5 +200,6 @@ _restoreDataSegment:
         mov bp,sp
         mov ax,[bp+4]
         mov ds,ax
+        mov es,ax
         pop bp
         ret

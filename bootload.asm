@@ -1,4 +1,4 @@
-;Arun Isaac Raj - Project D bootloader
+;Arun Isaac Raj - Project E bootloader
 ; Arun Isaac Raj - bootload.asm
 ;Loads the kernel from sectors 3 onward into segment 0x1000.
 

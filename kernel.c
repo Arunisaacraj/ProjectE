@@ -6,6 +6,8 @@ int processWaitingOn[8];
 int currentProcess;
 char buffer[13312];
 char diskSector[512];
+char dirSector[512];
+char fnameBuf[6];
 
 void putInMemory(int segment, int address, char character);
 int interrupt(int number, int ax, int bx, int cx, int dx);
@@ -136,21 +138,21 @@ int readFile(char *filename, char *target) {
     int count;
     int entryOff;
     int dataseg;
-    char fname[6];
-    char dir[512];
 
-    for (i = 0; i < 6; i++) fname[i] = filename[i];
+    for (i = 0; i < 6; i++) {
+        putInMemory(0x1000, (int)fnameBuf + i, filename[i]);
+    }
     dataseg = setKernelDataSegment();
-    readSector(dir, 2);
+    readSector(dirSector, 2);
 
     for (i = 0; i < 16; i++) {
         off = i * 32;
-        if (dir[off] == 0) continue;
-        if (filenameEqual(dir + off, fname)) {
+        if (dirSector[off] == 0) continue;
+        if (filenameEqual(dirSector + off, fnameBuf)) {
             entryOff = off;
             count = 0;
             for (j = 0; j < 26; j++) {
-                start = (unsigned char)dir[entryOff + 6 + j];
+                start = (unsigned char)dirSector[entryOff + 6 + j];
                 if (start == 0) break;
                 readSector(diskSector, start);
                 for (off = 0; off < 512; off++) {
@@ -174,10 +176,17 @@ int executeProgram(char *filename) {
     int dataseg;
     int found;
 
-    found = readFile(filename, buffer);
-    if (found < 0) return -1;
+    for (i = 0; i < 6; i++) {
+        putInMemory(0x1000, (int)fnameBuf + i, filename[i]);
+    }
 
     dataseg = setKernelDataSegment();
+    found = readFile(fnameBuf, buffer);
+    if (found < 0) {
+        restoreDataSegment(dataseg);
+        return -1;
+    }
+
     entry = -1;
     for (i = 0; i < 8; i++) {
         if (processActive[i] == 0) {
@@ -188,6 +197,7 @@ int executeProgram(char *filename) {
 
     if (entry >= 0) {
         segment = (entry + 2) * 0x1000;
+        processActive[entry] = 2;
         for (i = 0; i < found * 512 && i < 13312; i++) {
             putInMemory(segment, i, buffer[i]);
         }
@@ -239,12 +249,15 @@ void killProcess(int id) {
 
 void waitProcess(int id) {
     int dataseg;
+    int process;
 
     if (id < 0 || id >= 8) return;
     dataseg = setKernelDataSegment();
-    if (currentProcess >= 0 && processActive[id] != 0) {
-        processActive[currentProcess] = 2;
-        processWaitingOn[currentProcess] = id;
+    if (currentProcess >= 0 && currentProcess != id && processActive[id] != 0) {
+        process = currentProcess;
+        processActive[process] = 2;
+        processWaitingOn[process] = id;
+        while (processActive[process] == 2);
     }
     restoreDataSegment(dataseg);
 }
