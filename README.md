@@ -1,21 +1,34 @@
 # Project E - Processes and Multitasking
 
-Build and run this operating system with the course toolchain and Java simulator:
+Author: Arun Isaac Raj
+
+This project implements timer preemption, eight process slots, round-robin scheduling, segmented memory, background execution, process termination, process blocking, and an interactive shell.
+
+## Build
+
+On Linux Mint, run:
 
 ```sh
 sh compileOS.sh
+```
+
+The build requires `bcc`, `as86`, `ld86`, `nasm`, and `gcc`.
+
+## Run
+
+Open `floppya.img` in the course Java simulator and start the machine.
+
+```sh
 java -jar simulator.jar
 ```
 
-Load `floppya.img` in the simulator and start the machine.
+## Verify
 
-Commands:
-
-- `help`
-- `dir`
-- `exec filename`
-- `kill 1` through `kill 7`
-- `number`
-- `letter`
-- `tstpr2`
-- `cls`
+- `help` lists shell commands.
+- `dir` lists floppy files.
+- `number` starts the Number test process.
+- `letter` starts the Letter test process.
+- `tstpr2` prints a message and terminates.
+- `exec filename` starts a process and waits for it to terminate.
+- `kill 1` through `kill 7` terminate process slots.
+- `cls` prints separator lines.

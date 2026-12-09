@@ -1,4 +1,4 @@
-; kernel.asm - Project E timer process support
+; Arun Isaac Raj - kernel.asm - Project E timer process support
 
         .global _putInMemory
         .global _interrupt
@@ -59,13 +59,13 @@ _makeInterrupt21:
         ret
 
 _interrupt21ServiceRoutine:
-        cli
+        sti
         push dx
         push cx
         push bx
         push ax
         call _handleInterrupt21
-        pop ax
+        add sp,#2
         pop bx
         pop cx
         pop dx

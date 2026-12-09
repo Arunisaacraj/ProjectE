@@ -1,4 +1,4 @@
-/* tstpr2.c - Project E termination test */
+/* Arun Isaac Raj - tstpr2.c - Project E termination test */
 
 int syscall(int ax, int bx, int cx, int dx);
 void enableInterrupts();

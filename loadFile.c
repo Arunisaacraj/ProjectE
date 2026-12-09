@@ -1,4 +1,4 @@
-/* Arun Isaac Raj - host utility for loading files into diskc.img */
+/* Arun Isaac Raj - loadFile.c - host utility for loading files into diskc.img */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

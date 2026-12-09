@@ -1,4 +1,4 @@
-/* kernel.c - Project E processes and timer preemption */
+/* Arun Isaac Raj - kernel.c - Project E processes and timer preemption */
 
 int processActive[8];
 int processStackPointer[8];
@@ -79,7 +79,9 @@ void readSector(char *address, int sector) {
     sectorToCHS(sector, &cx, &dx);
     dataseg = setKernelDataSegment();
     interrupt(0x13, 0x0201, (int)diskSector, cx, dx);
-    for (i = 0; i < 512; i++) address[i] = diskSector[i];
+    for (i = 0; i < 512; i++) {
+        putInMemory(dataseg, (int)address + i, diskSector[i]);
+    }
     restoreDataSegment(dataseg);
 }
 
@@ -135,6 +137,7 @@ int readFile(char *filename, char *target) {
     int entryOff;
     int dataseg;
     char fname[6];
+    char sectorNumbers[26];
 
     for (i = 0; i < 6; i++) fname[i] = filename[i];
     dataseg = setKernelDataSegment();
@@ -147,13 +150,16 @@ int readFile(char *filename, char *target) {
             entryOff = off;
             count = 0;
             for (j = 0; j < 26; j++) {
-                start = (unsigned char)diskSector[entryOff + 6 + j];
-                if (start == 0) break;
-                readSector(diskSector, start);
-                for (off = 0; off < 512; off++) {
-                    target[j * 512 + off] = diskSector[off];
-                }
+                sectorNumbers[j] = diskSector[entryOff + 6 + j];
+                if (sectorNumbers[j] == 0) break;
                 count++;
+            }
+            for (j = 0; j < count; j++) {
+                readSector(diskSector, (unsigned char)sectorNumbers[j]);
+                for (off = 0; off < 512; off++) {
+                    putInMemory(dataseg, (int)target + j * 512 + off,
+                               diskSector[off]);
+                }
             }
             restoreDataSegment(dataseg);
             return count;
@@ -256,9 +262,6 @@ int handleInterrupt21(int ax, int bx, int cx, int dx) {
     } else if (ax == 2) {
         readSector((char *)bx, cx);
     } else if (ax == 3) {
-        dataseg = setKernelDataSegment();
-        readSector(diskSector, 2);
-        restoreDataSegment(dataseg);
         return readFile((char *)bx, (char *)cx);
     } else if (ax == 4) {
         return executeProgram((char *)bx);
