@@ -15,8 +15,6 @@ void returnFromTimer(int segment, int sp);
 void initializeProgram(int segment);
 int setKernelDataSegment();
 void restoreDataSegment(int segment);
-void disableInterrupts();
-void enableKernelInterrupts();
 void clearScreen();
 int executeProgram(char *filename);
 
@@ -212,7 +210,6 @@ int executeProgram(char *filename) {
     found = readFile(filename, buffer);
     if (found < 0) return -1;
 
-    disableInterrupts();
     dataseg = setKernelDataSegment();
     entry = -1;
     for (i = 0; i < 8; i++) {
@@ -232,14 +229,12 @@ int executeProgram(char *filename) {
         processStackPointer[entry] = 0xff00;
     }
     restoreDataSegment(dataseg);
-    enableKernelInterrupts();
     return entry;
 }
 
 void terminateProcess() {
     int dataseg;
     int i;
-    disableInterrupts();
     dataseg = setKernelDataSegment();
     if (currentProcess >= 0) {
         processActive[currentProcess] = 0;
@@ -252,7 +247,6 @@ void terminateProcess() {
         }
     }
     restoreDataSegment(dataseg);
-    enableKernelInterrupts();
     while (1);
 }
 
@@ -260,7 +254,6 @@ void killProcess(int id) {
     int dataseg;
     int i;
     if (id < 0 || id >= 8) return;
-    disableInterrupts();
     dataseg = setKernelDataSegment();
     processActive[id] = 0;
     processWaitingOn[id] = -1;
@@ -271,20 +264,17 @@ void killProcess(int id) {
         }
     }
     restoreDataSegment(dataseg);
-    enableKernelInterrupts();
 }
 
 void waitProcess(int id) {
     int dataseg;
     if (id < 0 || id >= 8) return;
-    disableInterrupts();
     dataseg = setKernelDataSegment();
     if (currentProcess >= 0 && processActive[id] != 0) {
         processActive[currentProcess] = 2;
         processWaitingOn[currentProcess] = id;
     }
     restoreDataSegment(dataseg);
-    enableKernelInterrupts();
 }
 
 int handleInterrupt21(int ax, int bx, int cx, int dx) {
