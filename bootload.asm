@@ -3,7 +3,10 @@
 .global _main
 _main:
         mov ax,#0x1000
+        mov ds,ax
         mov es,ax
+        mov ss,ax
+        mov sp,#0xfff0
         mov bx,#0
         mov ah,#2
         mov al,#17
