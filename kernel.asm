@@ -59,11 +59,11 @@ _makeInterrupt21:
         ret
 
 _interrupt21ServiceRoutine:
-        sti
         push dx
         push cx
         push bx
         push ax
+        sti
         call _handleInterrupt21
         add sp,#2
         pop bx

@@ -137,29 +137,27 @@ int readFile(char *filename, char *target) {
     int entryOff;
     int dataseg;
     char fname[6];
-    char sectorNumbers[26];
+    char dir[512];
 
     for (i = 0; i < 6; i++) fname[i] = filename[i];
     dataseg = setKernelDataSegment();
-    readSector(diskSector, 2);
+    readSector(dir, 2);
 
     for (i = 0; i < 16; i++) {
         off = i * 32;
-        if (diskSector[off] == 0) continue;
-        if (filenameEqual(diskSector + off, fname)) {
+        if (dir[off] == 0) continue;
+        if (filenameEqual(dir + off, fname)) {
             entryOff = off;
             count = 0;
             for (j = 0; j < 26; j++) {
-                sectorNumbers[j] = diskSector[entryOff + 6 + j];
-                if (sectorNumbers[j] == 0) break;
-                count++;
-            }
-            for (j = 0; j < count; j++) {
-                readSector(diskSector, (unsigned char)sectorNumbers[j]);
+                start = (unsigned char)dir[entryOff + 6 + j];
+                if (start == 0) break;
+                readSector(diskSector, start);
                 for (off = 0; off < 512; off++) {
                     putInMemory(dataseg, (int)target + j * 512 + off,
                                diskSector[off]);
                 }
+                count++;
             }
             restoreDataSegment(dataseg);
             return count;
